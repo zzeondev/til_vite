@@ -28,7 +28,7 @@ git commit -m "[docs] vite 프로젝트 생성"
 ```
 
 ```bash
-git remote add origin https://
+git remote add origin 깃허브주소
 
 git push origin main
 ```
