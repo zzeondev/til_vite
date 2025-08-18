@@ -17,7 +17,9 @@ npm run dev
 
 ## 2. 깃 허브 연결
 
-- 깃허브 저장소 생성
+- GitHub Repository 생성
+- Repository name : til_vite
+- Description : Vite javaScript 프로젝트
 
 ```bash
 git init
