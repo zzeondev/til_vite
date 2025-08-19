@@ -17,6 +17,8 @@
   "settings": { "react": { "version": "detect" } },
   // rules 는 필요한 경우 추가
   "rules": {
+    "no-unused-vars": "warn",
+    "react/prop-types": "off",
     "react/react-in-jsx-scope": "off",
     "react-hooks/exhaustive-deps": "off",
     "react-refresh/only-export-components": [
