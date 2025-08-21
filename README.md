@@ -1,14 +1,136 @@
-# Context API 와 useReducer
+# Tailwind
 
-- useState 는 컴포넌트 리랜더링 변수 (지역)
-- Context 는 앱 리랜더링 변수 (전역)
+## 1. 환경 구성
 
-## 1. 기본형 폴더 생성 및 파일 구조
+- 안정화 버전으로 진행
 
-- /src/contexts 폴더 생성
-- /src/contexts/TodoContext.jsx 파일 생성
+```bash
+npm i -D tailwindcss@3.4.10 postcss@8.4.38 autoprefixer@10.4.20
+```
 
-## 2. `Context가 실무적이지 않은 코드` 구성
+- 만약 prettier 가 셋팅되었다면 추가 설치 필요
+
+```bash
+npm i -D prettier@3.3.3 prettier-plugin-tailwindcss@0.6.8
+```
+
+## 2. 기본 환경 파일 자동 생성
+
+```bash
+npx tailwindcss init -p
+```
+
+## 3. 생성된 파일 살펴보기
+
+- tailwind.config.js : Tailwind 옵션, 기능 등 설정
+
+```js
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: "class",
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          DEFAULT: "#4f46e5",
+          50: "#eef2ff",
+          100: "#e0e7ff",
+          200: "#c7d2fe",
+          300: "#a5b4fc",
+          400: "#818cf8",
+          500: "#6366f1",
+          600: "#4f46e5",
+          700: "#4338ca",
+          800: "#3730a3",
+          900: "#312e81",
+        },
+      },
+      boxShadow: {
+        card: "0 2px 10px rgba(0,0,0,0.08)",
+      },
+      borderRadius: {
+        xl2: "1rem",
+      },
+    },
+  },
+  plugins: [],
+};
+```
+
+- postcss.config.js : 웹 브라우저에서의 호환성 셋팅
+
+```js
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+```
+
+## 4. index.css 설정
+
+- Tailwind 사용하도록 설정
+- /src/index.css
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 프로젝트 공통 유틸(선택) */
+:root {
+  --app-max-w: 720px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+.container-app {
+  @apply mx-auto max-w-[var(--app-max-w)] px-4;
+}
+```
+
+## 5. index.css 사용 확인
+
+- main.jsx
+
+```jsx
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css"; // Tailwind 사용시 반드시 설정 확인
+
+createRoot(document.getElementById("root")).render(<App />);
+```
+
+## 6. 팁
+
+- 만약 적용되지 않는 경우 VSCode 재실행
+- 입력태그 포커스 활성 및 커서위치 조절
+
+```jsx
+// 태그 참조
+const inputRef = useRef(null);
+useEffect(() => {
+  if (isEdit && inputRef.current) {
+    inputRef.current.focus();
+    // 커서를 글자 마지막으로 보내기
+    const element = inputRef.current;
+    const len = element.value.length;
+    try {
+      element.setSelectionRange(len, len);
+    } catch (error) {
+      console.log("에러에요");
+    }
+  }
+}, [isEdit]);
+```
+
+## 7. 적용 예
 
 - App.jsx
 
@@ -16,7 +138,7 @@
 import { useState } from "react";
 import TodoList from "./components/todos/TodoList";
 import TodoWrite from "./components/todos/TodoWrite";
-import { TodoProvider } from "./contexts/TodoContext";
+import { TodoProvider } from "./contexts/todos/context";
 
 function App() {
   // js 자리
@@ -33,18 +155,41 @@ function App() {
 
   // jsx 자리
   return (
-    <div>
-      <h1>할 일 앱 서비스</h1>
-      <TodoProvider>
-        <div>
-          <TodoWrite onEndEdit={onEndEdit} />
-          <TodoList
-            onEndEdit={onEndEdit}
-            onStartEdit={onStartEdit}
-            editId={editId}
-          />
+    <div className="min-h-screen bg-neutral-50 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-100">
+      {/* 헤더 */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-neutral-200 dark:bg-neutral-950/60 dark:border-neutral-800">
+        <div className="container-app py-3 flex items-center justify-between ">
+          <h1 className="text-lg sm:text-xl font-bold tracking-tight">
+            할 일 앱 서비스
+          </h1>
+          <div className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
+            Tailwind UI
+          </div>
         </div>
-      </TodoProvider>
+      </header>
+      {/* 메인 */}
+      <main className="container-app py-6">
+        <TodoProvider>
+          {/* 할일작성 */}
+          <section className="mb-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-card transition dark:border-neutral-800 dark:bg-neutral-950">
+            <h2 className="mb-3 text-base font-semibold">새 할 일 추가</h2>
+            <TodoWrite onEndEdit={onEndEdit} />
+          </section>
+          {/* 할일목록 */}
+          <section className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-card transition dark:border-neutral-800 dark:bg-neutral-950">
+            <TodoList
+              onEndEdit={onEndEdit}
+              onStartEdit={onStartEdit}
+              editId={editId}
+            />
+          </section>
+        </TodoProvider>
+      </main>
+      {/* 하단 */}
+      <footer className="mt-8 border-t border-neutral-200 py-6 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
+        {/* HTML 특수기호 (Entity) : https://maggie-a.tistory.com/353 */}
+        &copy; 2025 by <a href="mailto:dev.greact@gmail.com">dev.zzeon</a>
+      </footer>
     </div>
   );
 }
@@ -52,11 +197,56 @@ function App() {
 export default App;
 ```
 
-- TodoWrite,jsx
+- TodoList.jsx
+
+```jsx
+import { useTodos } from "../../contexts/todos/useTodos";
+import TodoItem from "./TodoItem";
+
+const TodoList = ({ onEndEdit, onStartEdit, editId }) => {
+  // js 자리
+  const { todos } = useTodos();
+
+  // jsx 자리
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-semibold">할일 목록</h2>
+        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+          총 {todos.length}개
+        </span>
+      </div>
+      <div className="w-full relative">
+        <ul className="space-y-2">
+          {todos.map(item => (
+            <TodoItem
+              key={item.id}
+              todo={item}
+              // 하나만 편집이 가능하도록 구성
+              editId={editId}
+              onStartEdit={onStartEdit}
+              onEndEdit={onEndEdit}
+            />
+          ))}
+          {todos.length === 0 && (
+            <li className="rounded-xl border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500 dark:border-neutral-700 dark:text-neutral-400">
+              아직 등록된 할 일이 없습니다.
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+export default TodoList;
+```
+
+- TodoWrite.jsx
 
 ```jsx
 import { useState } from "react";
-import { useTodos } from "../../contexts/TodoContext";
+import { useTodos } from "../../contexts/todos/useTodos";
 
 const TodoWrite = ({ onEndEdit }) => {
   // jsx 자리
@@ -86,14 +276,23 @@ const TodoWrite = ({ onEndEdit }) => {
 
   // js 자리
   return (
-    <div>
-      <input
-        type="text"
-        value={title}
-        onChange={e => setTitle(e.target.value)}
-        onKeyDown={handleKeyDown}
-      />
-      <button onClick={handleSave}>등록</button>
+    <div className="flex flex-col gap-2 sm:flex-row items-center">
+      <div className="relative flex-1 ">
+        <input
+          type="text"
+          value={title}
+          onChange={e => setTitle(e.target.value)}
+          onKeyDown={handleKeyDown}
+          className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 outline-none transition placeholder:text-neutral-400 focus:border-brand-500 focus:ring-brand-200 dark:border-neutral-700 dark:bg-neutral-900 dark:focus:border-brand-400 dark:focus:ring-brand-900/40"
+          aria-label="할 일 제목 입력"
+        />
+      </div>
+      <button
+        onClick={handleSave}
+        className="rounded-xl bg-brand-600 py-2.5 px-4 text-sm font-semibold text-white shadow hover:bg-brand-700 active:scale-[1.1] focus:outline-none focus-visible:right-2 focus-visible:ring-brand-300 dark:hover:bg-brand-500"
+      >
+        등록
+      </button>
     </div>
   );
 };
@@ -101,46 +300,11 @@ const TodoWrite = ({ onEndEdit }) => {
 export default TodoWrite;
 ```
 
-- TodoList,jsx
-
-```jsx
-import { useTodos } from "../../contexts/TodoContext";
-import TodoItem from "./TodoItem";
-
-const TodoList = ({ onEndEdit, onStartEdit, editId }) => {
-  // js 자리
-  const { todos } = useTodos();
-
-  // jsx 자리
-  return (
-    <div>
-      <h2>할일 목록</h2>
-      <div>
-        <ul>
-          {todos.map(item => (
-            <TodoItem
-              key={item.id}
-              todo={item}
-              // 하나만 편집이 가능하도록 구성
-              editId={editId}
-              onStartEdit={onStartEdit}
-              onEndEdit={onEndEdit}
-            />
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-};
-
-export default TodoList;
-```
-
 - TodoItem.jsx
 
 ```jsx
-import { useEffect, useState } from "react";
-import { useTodos } from "../../contexts/TodoContext";
+import { useEffect, useRef, useState } from "react";
+import { useTodos } from "../../contexts/todos/useTodos";
 
 const TodoItem = ({ todo, editId, onStartEdit, onEndEdit }) => {
   // js 자리
@@ -150,6 +314,22 @@ const TodoItem = ({ todo, editId, onStartEdit, onEndEdit }) => {
   // 내가 수정중임을 체크함
   // const [isEdit, setIsEdit] = useState(false);
   const isEdit = todo.id === editId; // true 일 때 편집, false or null 일 때 편집아님
+
+  // 태그 참조
+  const inputRef = useRef(null);
+  useEffect(() => {
+    if (isEdit && inputRef.current) {
+      inputRef.current.focus();
+      // 커서를 글자 마지막으로 보내기
+      const element = inputRef.current;
+      const len = element.value.length;
+      try {
+        element.setSelectionRange(len, len);
+      } catch (error) {
+        console.log("에러에요");
+      }
+    }
+  }, [isEdit]);
 
   // isEdit 이 true 이면 계속 업데이트
   // isEdit 이 true 이면 todo.title 을 계속 업데이트
@@ -194,36 +374,41 @@ const TodoItem = ({ todo, editId, onStartEdit, onEndEdit }) => {
   };
 
   // 취소
-  const handleEditCancle = () => {
+  const handleEditCancel = () => {
     // 취소했으므로 원본 데이터로 다시 복구
     setEditTitle(todo.title);
     onEndEdit();
   };
 
-  // 스타일
-  const liStyle = {
-    display: "flex",
-    alignItems: "center",
-    gap: "10px",
-    color: todo.completed ? "gray" : "red",
-  };
-  const titleStyle = {
-    textDecoration: todo.completed ? "line-through" : "none",
-  };
-
-  //jsx 자리
+  // jsx 자리
   return (
-    <li style={liStyle}>
+    <li className="flex items-center gap-3 rounded-xl border px-3 py-2 transition border-neutral-200 bg-white shadow-sm hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900">
       {isEdit ? (
         <>
           <input
+            ref={inputRef}
             type="text"
             value={editTitle}
             onChange={e => setEditTitle(e.target.value)}
             onKeyDown={handleEditKeyDown}
+            autoFocus
+            className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200 dark:border-neutral-700 dark:bg-neutral-950"
+            aria-label="할 일 제목 편집"
           />
-          <button onClick={handleEditSave}>저장</button>
-          <button onClick={handleEditCancle}>취소</button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleEditSave}
+              className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+            >
+              저장
+            </button>
+            <button
+              onClick={handleEditCancel}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              취소
+            </button>
+          </div>
         </>
       ) : (
         <>
@@ -231,10 +416,33 @@ const TodoItem = ({ todo, editId, onStartEdit, onEndEdit }) => {
             type="checkbox"
             checked={todo.completed}
             onChange={handleToggle}
+            className="h-4 w-4 accent-brand-600"
+            aria-label="완료 여부 토글"
           />
-          <span style={titleStyle}>{todo.title}</span>
-          <button onClick={handleEdit}>수정</button>
-          <button onClick={handleDelete}>삭제</button>
+          <span
+            className={[
+              "flex-1 text-sm transition",
+              todo.completed
+                ? "line-through text-neutral-400"
+                : "text-neutral-500 dark:text-neutral-100",
+            ].join(" ")}
+          >
+            {todo.title}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleEdit}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-300 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            >
+              수정
+            </button>
+            <button
+              onClick={handleDelete}
+              className="rounded-lg bg-gray-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-300"
+            >
+              삭제
+            </button>
+          </div>
         </>
       )}
     </li>
@@ -242,291 +450,4 @@ const TodoItem = ({ todo, editId, onStartEdit, onEndEdit }) => {
 };
 
 export default TodoItem;
-```
-
-- TodoContext.jsx : `실무적이지 않은 코드` (공부용)
-
-```jsx
-// 1. 초기값 셋팅
-
-import { createContext, useContext, useReducer } from "react";
-
-// 더미 데이터
-const initialState = {
-  todos: [
-    { id: "1", title: "할일 1", completed: false },
-    { id: "2", title: "할일 2", completed: true },
-    { id: "3", title: "할일 3", completed: true },
-    { id: "4", title: "할일 4", completed: false },
-    { id: "5", title: "할일 5", completed: true },
-  ],
-};
-
-// 2. 리듀서 함수 생성
-// action : {type: 문자열, payload: 값}
-// action.type
-// action.payloads
-function todosReducer(state, action) {
-  switch (action.type) {
-    case "ADD":
-      return { todos: [action.payload, ...state.todos] };
-    case "EDIT":
-      return {
-        todos: state.todos.map(item =>
-          item.id === action.payload.id
-            ? { ...item, title: action.payload.title }
-            : item,
-        ),
-      };
-    case "DELETE":
-      return {
-        todos: state.todos.filter(item => item.id !== action.payload.id),
-      };
-    case "TOGGLE":
-      return {
-        todos: state.todos.map(item =>
-          item.id === action.payload.id
-            ? { ...item, completed: !item.completed }
-            : item,
-        ),
-      };
-    default:
-      return state;
-  }
-}
-
-// 3. 컨텍스트 생성
-const TodoContext = createContext();
-
-// 4. 프로바이더 생성
-export function TodoProvider({ children }) {
-  const [state, dispatch] = useReducer(todosReducer, initialState);
-  // action 실행을 해주는 즉, dispatch 해주는 함수를 미리 만들자
-  // Action 전용 함수 action : {type: 문자열, payload: 값}
-  // action 은 state 를 바꿔주는 역할
-  const addTodo = todo => dispatch({ type: "ADD", payload: todo });
-  const editTodo = (id, title) =>
-    dispatch({ type: "EDIT", payload: { id, title } });
-  const toggleTodo = id => dispatch({ type: "TOGGLE", payload: { id } });
-  const deleteTodo = id => dispatch({ type: "DELETE", payload: { id } });
-
-  // 외부로 노출할 내용 객체
-  const value = {
-    todos: state.todos,
-    addTodo,
-    editTodo,
-    toggleTodo,
-    deleteTodo,
-  };
-
-  return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;
-}
-
-// 5. 커스텀 훅 생성
-export function useTodos() {
-  return useContext(TodoContext);
-}
-```
-
-## 3. 실무적인 Context 구성
-
-- 실제 서비스는 상당히 기능이 많고, context 가 많습니다.
-- Context 의 내용을 잘게 잘게 쪼갠 파일 및 폴더로 구성
-- context/todos 폴더 생성
-
-### 3.1. state 의 초기값 파일
-
-- context/todos/initialState.js 파일 생성
-
-```js
-export const initialState = {
-  todos: [],
-};
-```
-
-### 3.2. reducer 전용 파일
-
-- contexts/todos/reducer.js 파일 생성
-
-```js
-export function reducer(state, action) {
-  switch (action.type) {
-    case "ADD":
-      return { todos: [action.payload, ...state.todos] };
-    case "EDIT":
-      return {
-        todos: state.todos.map(item =>
-          item.id === action.payload.id
-            ? { ...item, title: action.payload.title }
-            : item,
-        ),
-      };
-    case "DELETE":
-      return {
-        todos: state.todos.filter(item => item.id !== action.payload.id),
-      };
-    case "TOGGLE":
-      return {
-        todos: state.todos.map(item =>
-          item.id === action.payload.id
-            ? { ...item, completed: !item.completed }
-            : item,
-        ),
-      };
-    default:
-      return state;
-  }
-}
-```
-
-### 3.3. context 전용 파일
-
-- contexts/todos/context.jsx 파일 생성
-
-```jsx
-import { createContext, useReducer } from "react";
-import { reducer } from "./reducer";
-import { initialState } from "./initialState";
-
-const TodoContext = createContext();
-
-export function TodoProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  // action 실행을 해주는 즉, dispatch 해주는 함수를 미리 만들자
-  // Action 전용 함수 action : {type: 문자열, payload: 값}
-  // action 은 state 를 바꿔주는 역할
-  const addTodo = todo => dispatch({ type: "ADD", payload: todo });
-  const editTodo = (id, title) =>
-    dispatch({ type: "EDIT", payload: { id, title } });
-  const toggleTodo = id => dispatch({ type: "TOGGLE", payload: { id } });
-  const deleteTodo = id => dispatch({ type: "DELETE", payload: { id } });
-
-  // 외부로 노출할 내용 객체
-  const value = {
-    todos: state.todos,
-    addTodo,
-    editTodo,
-    toggleTodo,
-    deleteTodo,
-  };
-
-  return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;
-}
-```
-
-### 3.4. 커스텀 훅 전용 파일
-
-- 관례상 custom hook 들은 /src/hooks 폴더에 둠
-- context 를 사용하는 custom hook 은 그냥 contexts/todos에 둠
-- `contexts/todos/useTodos.js` 파일 생성
-
-```js
-import { useContext } from "react";
-import { TodoContext } from "./context";
-
-export function useTodos() {
-  const ctx = useContext(TodoContext);
-  if (!ctx) {
-    throw new Error("컨텍스트 생성 안됨, 반드시 Provider 에서 사용하세요.");
-  }
-  return useContext(TodoContext);
-}
-```
-
-## 4. 조금 더 실무적인 Context 구성
-
-- contexts/todos/constants.js
-
-```js
-export const ACTIONS = {
-  ADD: "ADD",
-  DELETE: "DELETE",
-  TOGGLE: "TOGGLE",
-  EDIT: "EDIT",
-};
-```
-
-- reducer.js
-
-```js
-import { ACTIONS } from "./constants";
-
-export function reducer(state, action) {
-  switch (action.type) {
-    case ACTIONS.ADD:
-      return { todos: [action.payload, ...state.todos] };
-    case ACTIONS.EDIT:
-      return {
-        todos: state.todos.map(item =>
-          item.id === action.payload.id
-            ? { ...item, title: action.payload.title }
-            : item,
-        ),
-      };
-    case ACTIONS.DELETE:
-      return {
-        todos: state.todos.filter(item => item.id !== action.payload.id),
-      };
-    case ACTIONS.TOGGLE:
-      return {
-        todos: state.todos.map(item =>
-          item.id === action.payload.id
-            ? { ...item, completed: !item.completed }
-            : item,
-        ),
-      };
-    default:
-      return state;
-  }
-}
-```
-
-- contexts/todos/actions.js 파일 생성
-
-```js
-import { ACTIONS } from "./constants";
-
-export const addTodo = todo => ({ type: ACTIONS.ADD, payload: todo });
-export const editTodo = (id, title) => ({
-  type: ACTIONS.EDIT,
-  payload: { id, title },
-});
-export const toggleTodo = id => ({ type: ACTIONS.TOGGLE, payload: { id } });
-export const deleteTodo = id => ({ type: ACTIONS.DELETE, payload: { id } });
-```
-
-- contexts/todos/context.jsx
-
-```jsx
-import { createContext, useReducer } from "react";
-import { reducer } from "./reducer";
-import { initialState } from "./initialState";
-import { addTodo, deleteTodo, editTodo, toggleTodo } from "./actions";
-
-export const TodoContext = createContext();
-
-export function TodoProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  // action 실행을 해주는 즉, dispatch 해주는 함수를 미리 만들자
-  // Action 전용 함수 action : {type: 문자열, payload: 값}
-  // action 은 state 를 바꿔주는 역할
-
-  const actions = {
-    add: todo => dispatch(addTodo(todo)),
-    edit: (id, title) => dispatch(editTodo(id, title)),
-    toogle: id => dispatch(toggleTodo(id)),
-    remove: id => dispatch(deleteTodo(id)),
-  };
-
-  // 외부로 노출할 내용 객체
-  const value = {
-    todos: state.todos,
-    addTodo: actions.add,
-    editTodo: actions.edit,
-    toggleTodo: actions.toogle,
-    deleteTodo: actions.remove,
-  };
-
-  return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;
-}
 ```
