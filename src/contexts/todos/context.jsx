@@ -16,6 +16,7 @@ export function TodoProvider({ children }) {
     edit: (id, title) => dispatch(editTodo(id, title)),
     toogle: id => dispatch(toggleTodo(id)),
     remove: id => dispatch(deleteTodo(id)),
+    find: id => state.todos.find(item => item.id === id),
   };
 
   // 외부로 노출할 내용 객체
@@ -25,6 +26,7 @@ export function TodoProvider({ children }) {
     editTodo: actions.edit,
     toggleTodo: actions.toogle,
     deleteTodo: actions.remove,
+    findTodo: actions.find,
   };
 
   return <TodoContext.Provider value={value}>{children}</TodoContext.Provider>;
